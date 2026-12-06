@@ -76,10 +76,9 @@ public abstract class ASTComparisonNode extends ASTBinaryOperator
         {
             return compareNull(left, right);
         }
-        Boolean result = null;
-        if (!(left instanceof String) || !(right instanceof String)) {
-            result = compareNumbers(left, right);
-        }
+        // RTB House patch (CORE-4508): restore Velocity 2.3 behaviour - numeric-looking strings
+        // on both sides are compared as numbers (reverts the String/String short-circuit added in 2.4)
+        Boolean result = compareNumbers(left, right);
         if (result == null)
         {
             result = compareNonNumber(left, right);
