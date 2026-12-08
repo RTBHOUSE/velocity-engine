@@ -64,6 +64,12 @@ public class ASTEQNode extends ASTComparisonNode
     }
 
     @Override
+    protected Boolean upstreamStringResult(String left, String right)
+    {
+        return left.equals(right);
+    }
+
+    @Override
     public boolean compareNonNumber(Object left, Object right)
     {
         /*

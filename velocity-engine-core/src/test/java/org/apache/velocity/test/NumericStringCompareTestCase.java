@@ -21,6 +21,7 @@ package org.apache.velocity.test;
 
 import org.apache.velocity.app.VelocityEngine;
 import org.apache.velocity.runtime.RuntimeConstants;
+import org.apache.velocity.runtime.parser.node.ASTComparisonNode;
 
 /**
  * RTB House patch (CORE-4508): numeric-looking strings on both sides of a comparison
@@ -63,6 +64,28 @@ public class NumericStringCompareTestCase extends BaseTestCase
         assertEvalEquals("T", "#if('10' > '9')T#{else}F#end", ve);
         assertEvalEquals("T", "#if($one <= $oneDecimal)T#{else}F#end", ve);
         assertEvalEquals("T", "#if('abc' == 'abc')T#{else}F#end", ve);
+    }
+
+    public void testCountsOnlyResultsChangedByThePatch()
+    {
+        VelocityEngine ve = createEngine(false);
+        assertPatchedResults(1, "#if('1' == '1.0')T#{else}F#end", ve);
+        assertPatchedResults(1, "#if('1' != '1.0')T#{else}F#end", ve);
+        assertPatchedResults(1, "#if('10' > '9')T#{else}F#end", ve);
+        assertPatchedResults(1, "#if($one <= $oneDecimal)T#{else}F#end", ve);
+        // upstream gives the same result: text equality agrees, or not both operands are strings
+        assertPatchedResults(0, "#if('5' == '5')T#{else}F#end", ve);
+        assertPatchedResults(0, "#if('5' != '6')T#{else}F#end", ve);
+        assertPatchedResults(0, "#if('abc' == 'abd')T#{else}F#end", ve);
+        assertPatchedResults(0, "#if('1' == 1)T#{else}F#end", ve);
+        assertPatchedResults(0, "#if(10 > 9)T#{else}F#end", ve);
+    }
+
+    private void assertPatchedResults(long expected, String template, VelocityEngine ve)
+    {
+        long before = ASTComparisonNode.getPatchedResults();
+        evaluate(template, ve);
+        assertEquals(template, expected, ASTComparisonNode.getPatchedResults() - before);
     }
 
     private VelocityEngine createEngine(boolean strict)
